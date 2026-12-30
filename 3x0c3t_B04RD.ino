@@ -4,6 +4,7 @@
 #include "config.h"
 #include "display.h"
 #include "touch.h"
+#include "calibration.h"
 
 // =====================================================
 // SETUP
@@ -11,10 +12,7 @@
 
 void setup() {
 
-    // SERIAL
-
     Serial.begin(SERIAL_BAUD);
-
     delay(100);
 
     Serial.println();
@@ -23,29 +21,72 @@ void setup() {
     Serial.println("VERSION: " PROJECT_VERSION);
     Serial.println("================================");
 
-    // DISPLAY
+    // -------------------------------------------------
+    // 1. DISPLAY INITIALIZATION
+    // -------------------------------------------------
+
+    Serial.println("[BOOT] Display initialization");
 
     displayInit();
 
-    // SPLASHSCREEN
+    // -------------------------------------------------
+    // 2. SPLASHSCREEN
+    // -------------------------------------------------
 
     Serial.println("[BOOT] Splashscreen");
 
     displaySplash();
 
-    // TOUCH
+    // -------------------------------------------------
+    // 3. TOUCH INITIALIZATION
+    // -------------------------------------------------
 
     Serial.println("[BOOT] Touch initialization");
 
     touchInit();
 
-    // MAIN SCREEN
+    // -------------------------------------------------
+    // 4. CALIBRATION CHECK
+    // -------------------------------------------------
+
+    Serial.println("[BOOT] Checking calibration");
+
+    if (calibrationLoad()) {
+
+        Serial.println("[BOOT] Calibration found");
+        Serial.println("[BOOT] Loading saved calibration");
+
+    } else {
+
+        Serial.println("[BOOT] Calibration required");
+
+        bool calibrated = false;
+
+        while (!calibrated) {
+
+            calibrated = calibrationRun();
+
+            if (!calibrated) {
+
+                Serial.println("[BOOT] Calibration failed");
+                Serial.println("[BOOT] Retrying...");
+
+                delay(1000);
+            }
+        }
+    }
+
+    // -------------------------------------------------
+    // 5. MAIN SCREEN
+    // -------------------------------------------------
 
     Serial.println("[BOOT] Main screen");
 
     displayMainScreen();
 
-    Serial.println("[BOOT] Initialization complete");
+    Serial.println("================================");
+    Serial.println("[BOOT] SYSTEM READY");
+    Serial.println("================================");
 }
 
 // =====================================================
@@ -55,9 +96,7 @@ void setup() {
 void loop() {
 
     // V1.0
-    // Main screen remains static.
-    // Touch navigation will be implemented
-    // in subsequent versions.
+    // Touch navigation will be implemented later.
 
     delay(50);
 }

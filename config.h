@@ -35,6 +35,20 @@
 #define TOUCH_IRQ          D1
 
 // =====================================================
+// TOUCH CALIBRATION
+// =====================================================
+
+#define CALIBRATION_MAGIC       0x3C0C3E01UL
+#define CALIBRATION_VERSION     1
+
+#define CALIBRATION_MARGIN      20
+#define CALIBRATION_TIMEOUT     30000
+#define CALIBRATION_SAMPLES     20
+#define CALIBRATION_TOLERANCE   35
+
+#define EEPROM_SIZE             512
+
+// =====================================================
 // SYSTEM
 // =====================================================
 
