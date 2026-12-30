@@ -3,11 +3,22 @@
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
+#include "config.h"
+#include "display.h"
+
+Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
+
 // =====================================================
 // INITIALISATION
 // =====================================================
 
 void displayInit() {
+
+    pinMode(TFT_CS, OUTPUT);
+    pinMode(TOUCH_CS, OUTPUT);
+
+    digitalWrite(TFT_CS, HIGH);
+    digitalWrite(TOUCH_CS, HIGH);
 
     SPI.begin();
 
@@ -285,7 +296,7 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
 // MAIN SCREEN
 // =====================================================
 
-void displayMainScreen() {
+/*void displayMainScreen() {
 
     tft.fillScreen(COLOR_BACKGROUND);
 
@@ -304,4 +315,36 @@ void displayMainScreen() {
     }
 
     displayFooter();
+}*/
+
+void displayMainScreen() {
+
+    Serial.println("[SCREEN] Step 1 - Background");
+
+    tft.fillScreen(COLOR_BACKGROUND);
+
+    delay(500);
+
+    Serial.println("[SCREEN] Step 2 - Header");
+
+    displayHeader();
+
+    delay(500);
+
+    Serial.println("[SCREEN] Step 3 - Title");
+
+    tft.setTextColor(COLOR_ACCENT);
+    tft.setTextSize(2);
+    tft.setCursor(75, 82);
+    tft.print("MAIN MENU");
+
+    delay(500);
+
+    Serial.println("[SCREEN] Step 4 - Footer");
+
+    displayFooter();
+
+    delay(500);
+
+    Serial.println("[SCREEN] Step 5 - Completed");
 }
