@@ -8,9 +8,12 @@
 extern Adafruit_ILI9341 tft;
 
 void displayInit();
-void displaySplash();
 void displayMainScreen();
 void displayHeader();
 void displayFooter();
+
+// MAIN SCREEN BUTTONS
+int8_t displayMainButtonAt(int16_t x, int16_t y);
+void displayMainButtonDraw(uint8_t index, bool pressed);
 
 #endif

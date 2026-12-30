@@ -2,9 +2,18 @@
 #include <SPI.h>
 
 #include "config.h"
+#include "splashscreen.h"
 #include "display.h"
 #include "touch.h"
 #include "calibration.h"
+
+// =====================================================
+// TOUCH STATE
+// =====================================================
+
+static bool touchWasDown = false;
+static int8_t activeButton = -1;
+
 
 // =====================================================
 // SETUP
@@ -21,40 +30,31 @@ void setup() {
     Serial.println("VERSION: " PROJECT_VERSION);
     Serial.println("================================");
 
-    // -------------------------------------------------
-    // 1. DISPLAY INITIALIZATION
-    // -------------------------------------------------
+    // DISPLAY
 
     Serial.println("[BOOT] Display initialization");
 
     displayInit();
 
-    // -------------------------------------------------
-    // 2. SPLASHSCREEN
-    // -------------------------------------------------
+    // SPLASHSCREEN
 
     Serial.println("[BOOT] Splashscreen");
 
-    displaySplash();
+    splashscreenShow();
 
-    // -------------------------------------------------
-    // 3. TOUCH INITIALIZATION
-    // -------------------------------------------------
+    // TOUCH
 
     Serial.println("[BOOT] Touch initialization");
 
     touchInit();
 
-    // -------------------------------------------------
-    // 4. CALIBRATION CHECK
-    // -------------------------------------------------
+    // CALIBRATION
 
     Serial.println("[BOOT] Checking calibration");
 
     if (calibrationLoad()) {
 
         Serial.println("[BOOT] Calibration found");
-        Serial.println("[BOOT] Loading saved calibration");
 
     } else {
 
@@ -76,9 +76,7 @@ void setup() {
         }
     }
 
-    // -------------------------------------------------
-    // 5. MAIN SCREEN
-    // -------------------------------------------------
+    // MAIN SCREEN
 
     Serial.println("[BOOT] Main screen");
 
@@ -89,14 +87,112 @@ void setup() {
     Serial.println("================================");
 }
 
+
+// =====================================================
+// TOUCH HANDLER
+// =====================================================
+
+void handleMainScreenTouch() {
+
+    bool touched = touchAvailable();
+
+    // ---------------------------------------------
+    // TOUCH PRESSED
+    // ---------------------------------------------
+
+    if (touched && !touchWasDown) {
+
+        touchWasDown = true;
+        activeButton = -1;
+
+        int16_t rawX;
+        int16_t rawY;
+
+        int16_t screenX;
+        int16_t screenY;
+
+        if (touchReadRaw(rawX, rawY)) {
+
+            calibrationApply(
+                rawX,
+                rawY,
+                screenX,
+                screenY
+            );
+
+            Serial.print("[TOUCH] X: ");
+            Serial.print(screenX);
+
+            Serial.print(" | Y: ");
+            Serial.println(screenY);
+
+            activeButton = displayMainButtonAt(
+                screenX,
+                screenY
+            );
+
+            if (activeButton >= 0) {
+
+                displayMainButtonDraw(
+                    activeButton,
+                    true
+                );
+
+                Serial.print("[BUTTON] Pressed: ");
+                Serial.println(activeButton);
+            }
+        }
+    }
+
+    // ---------------------------------------------
+    // TOUCH RELEASED
+    // ---------------------------------------------
+
+    else if (!touched && touchWasDown) {
+
+        touchWasDown = false;
+
+        if (activeButton >= 0) {
+
+            displayMainButtonDraw(
+                activeButton,
+                false
+            );
+
+            Serial.print("[BUTTON] CLICKED: ");
+
+            switch (activeButton) {
+
+                case 0:
+                    Serial.println("DISPLAY TEST");
+                    break;
+
+                case 1:
+                    Serial.println("WiFi CONFIG");
+                    break;
+
+                case 2:
+                    Serial.println("SYSTEM INFO");
+                    break;
+
+                case 3:
+                    Serial.println("OTHER TESTS");
+                    break;
+            }
+        }
+
+        activeButton = -1;
+    }
+}
+
+
 // =====================================================
 // LOOP
 // =====================================================
 
 void loop() {
 
-    // V1.0
-    // Touch navigation will be implemented later.
+    handleMainScreenTouch();
 
-    delay(50);
+    delay(10);
 }
