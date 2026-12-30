@@ -4,6 +4,7 @@
 #include "config.h"
 #include "splashscreen.h"
 #include "display.h"
+#include "displayTest.h"
 #include "touch.h"
 #include "calibration.h"
 
@@ -47,18 +48,40 @@ void setup() {
 
     splashscreenShow();
 
-    // ---------------------------------------------
-    // DISPLAY DIAGNOSTIC
-    // ---------------------------------------------
-    // INSERT HERE DEBUG CODE
+// ---------------------------------------------
+// TOUCH INITIALIZATION
+// ---------------------------------------------
 
-    // ---------------------------------------------
-    // MAIN SCREEN
-    // ---------------------------------------------
+Serial.println("[BOOT] Touch initialization");
+
+touchInit();
+
+// ---------------------------------------------
+// CALIBRATION
+// ---------------------------------------------
+
+Serial.println("[BOOT] Checking calibration");
+
+if (calibrationLoad()) {
+
+    Serial.println("[BOOT] Calibration found");
+    Serial.println("[BOOT] Loading saved calibration");
+
+} else {
+
+    Serial.println("[BOOT] Calibration required");
+
+    if (!calibrationRun()) {
+        Serial.println("[BOOT] Calibration failed");
+        Serial.println("[BOOT] Retrying...");
+    }
+}
 
     Serial.println("[BOOT] Main screen");
 
+    Serial.printf("[MEM] Before MainScreen: %u bytes\n", ESP.getFreeHeap());
     displayMainScreen();
+    Serial.printf("[MEM] After MainScreen: %u bytes\n", ESP.getFreeHeap());
 
     Serial.println("================================");
     Serial.println("[BOOT] SYSTEM READY");
@@ -70,54 +93,135 @@ void setup() {
 // TOUCH HANDLER
 // =====================================================
 
-/*
+
 void handleMainScreenTouch() {
 
-    bool touched = touchAvailable();
+    // ---------------------------------------------
+    // DISPLAY TEST TOUCH HANDLER
+    // ---------------------------------------------
+
+    static int16_t testTouchX = 0;
+    static int16_t testTouchY = 0;
+
+    if (displayTestIsActive()) {
+
+        int16_t rawX;
+        int16_t rawY;
+
+        bool touched = touchReadRaw(rawX, rawY);
+
+        if (touched && !touchWasDown) {
+
+            touchWasDown = true;
+
+            calibrationApply(
+                rawX,
+                rawY,
+                testTouchX,
+                testTouchY
+            );
+
+            Serial.print("[DISPLAY TEST] Touch X: ");
+            Serial.print(testTouchX);
+            Serial.print(" | Y: ");
+            Serial.println(testTouchY);
+        }
+
+        else if (!touched && touchWasDown) {
+
+            touchWasDown = false;
+
+            displayTestHandleTouch(
+                testTouchX,
+                testTouchY
+            );
+        }
+
+        return;
+    }
+
+
+    int16_t rawX;
+    int16_t rawY;
+
+    bool touched = touchReadRaw(rawX, rawY);
+
+    // ---------------------------------------------
+    // TOUCH PRESSED
+    // ---------------------------------------------
 
     if (touched && !touchWasDown) {
 
         touchWasDown = true;
         activeButton = -1;
 
-        int16_t rawX;
-        int16_t rawY;
+        int16_t screenX;
+        int16_t screenY;
+
+        calibrationApply(
+            rawX,
+            rawY,
+            screenX,
+            screenY
+        );
+
+        Serial.print("[TOUCH] X: ");
+        Serial.print(screenX);
+
+        Serial.print(" | Y: ");
+        Serial.println(screenY);
+
+        activeButton = displayMainButtonAt(
+            screenX,
+            screenY
+        );
+
+        if (activeButton >= 0) {
+
+            displayMainButtonDraw(
+                activeButton,
+                true
+            );
+
+            Serial.print("[BUTTON] Pressed: ");
+            Serial.println(activeButton);
+        }
+    }
+
+    // ---------------------------------------------
+    // TOUCH HELD
+    // ---------------------------------------------
+
+    else if (touched && touchWasDown && activeButton >= 0) {
 
         int16_t screenX;
         int16_t screenY;
 
-        if (touchReadRaw(rawX, rawY)) {
+        calibrationApply(
+            rawX,
+            rawY,
+            screenX,
+            screenY
+        );
 
-            calibrationApply(
-                rawX,
-                rawY,
-                screenX,
-                screenY
+        // Cancel if finger leaves original button
+
+        if (displayMainButtonAt(screenX, screenY) != activeButton) {
+
+            displayMainButtonDraw(
+                activeButton,
+                false
             );
 
-            Serial.print("[TOUCH] X: ");
-            Serial.print(screenX);
+            Serial.println("[BUTTON] Press cancelled");
 
-            Serial.print(" | Y: ");
-            Serial.println(screenY);
-
-            activeButton = displayMainButtonAt(
-                screenX,
-                screenY
-            );
-
-            if (activeButton >= 0) {
-
-                displayMainButtonDraw(
-                    activeButton,
-                    true
-                );
-
-                Serial.print("[BUTTON] Pressed: ");
-                Serial.println(activeButton);
-            }
+            activeButton = -1;
         }
     }
+
+    // ---------------------------------------------
+    // TOUCH RELEASED
+    // ---------------------------------------------
 
     else if (!touched && touchWasDown) {
 
@@ -135,11 +239,12 @@ void handleMainScreenTouch() {
             switch (activeButton) {
 
                 case 0:
-                    Serial.println("DISPLAY TEST");
+                    Serial.println("[DISPLAY TEST] Starting");
+                    displayTestShow();
                     break;
 
                 case 1:
-                    Serial.println("WiFi CONFIG");
+                    Serial.println("WIFI CONFIG");
                     break;
 
                 case 2:
@@ -155,7 +260,6 @@ void handleMainScreenTouch() {
         activeButton = -1;
     }
 }
-*/
 
 
 // =====================================================
@@ -164,11 +268,7 @@ void handleMainScreenTouch() {
 
 void loop() {
 
-    // Ancien fonctionnement tactile conservé :
-    //
-    // handleMainScreenTouch();
-    // delay(10);
+    handleMainScreenTouch();
 
-    // Test d'affichage uniquement.
-    delay(1000);
+    delay(10);
 }
