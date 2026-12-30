@@ -291,55 +291,18 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
 // MAIN SCREEN
 // =====================================================
 
-/*void displayMainScreen() {
-
-    tft.fillScreen(COLOR_BACKGROUND);
-
-    displayHeader();
-
-    tft.setTextColor(COLOR_ACCENT);
-
-    tft.setTextSize(2);
-
-    tft.setCursor(75, 82);
-
-    tft.print("MAIN MENU");
-
-    for (uint8_t i = 0; i < 4; i++) {
-        displayMainButtonDraw(i, false);
-    }
-
-    displayFooter();
-}*/
-
 void displayMainScreen() {
 
-    Serial.println("[SCREEN] Step 1 - Background");
+    Serial.println("[SCREEN] Clear");
 
     tft.fillScreen(COLOR_BACKGROUND);
-
     delay(500);
 
-    Serial.println("[SCREEN] Step 2 - Header");
+    Serial.println("[SCREEN] Header");
 
     displayHeader();
 
-    delay(500);
+    delay(2000);
 
-    Serial.println("[SCREEN] Step 3 - Title");
-
-    tft.setTextColor(COLOR_ACCENT);
-    tft.setTextSize(2);
-    tft.setCursor(75, 82);
-    tft.print("MAIN MENU");
-
-    delay(500);
-
-    Serial.println("[SCREEN] Step 4 - Footer");
-
-    displayFooter();
-
-    delay(500);
-
-    Serial.println("[SCREEN] Step 5 - Completed");
+    Serial.println("[SCREEN] Header test completed");
 }
