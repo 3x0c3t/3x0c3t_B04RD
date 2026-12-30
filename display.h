@@ -7,7 +7,13 @@
 
 extern Adafruit_ILI9341 tft;
 
+// DISPLAY INITIALIZATION
 void displayInit();
+
+// DISPLAY DIAGNOSTICS
+void displayTestColors();
+
+// DISPLAY SCREENS
 void displayMainScreen();
 void displayHeader();
 void displayFooter();

@@ -11,6 +11,7 @@
 // TOUCH STATE
 // =====================================================
 
+// Anciennes variables conservées
 static bool touchWasDown = false;
 static int8_t activeButton = -1;
 
@@ -30,26 +31,37 @@ void setup() {
     Serial.println("VERSION: " PROJECT_VERSION);
     Serial.println("================================");
 
-    // DISPLAY
+    // ---------------------------------------------
+    // DISPLAY INITIALIZATION
+    // ---------------------------------------------
 
     Serial.println("[BOOT] Display initialization");
 
     displayInit();
 
+    // ---------------------------------------------
     // SPLASHSCREEN
+    // ---------------------------------------------
 
     Serial.println("[BOOT] Splashscreen");
 
     splashscreenShow();
 
-    // TOUCH
+    // ---------------------------------------------
+    // TOUCH INITIALIZATION
+    // ---------------------------------------------
 
+    /*
     Serial.println("[BOOT] Touch initialization");
 
     touchInit();
+    */
 
+    // ---------------------------------------------
     // CALIBRATION
+    // ---------------------------------------------
 
+    /*
     Serial.println("[BOOT] Checking calibration");
 
     if (calibrationLoad()) {
@@ -75,8 +87,17 @@ void setup() {
             }
         }
     }
+    */
 
+    // ---------------------------------------------
+    // DISPLAY DIAGNOSTIC
+    // ---------------------------------------------
+
+
+
+    // ---------------------------------------------
     // MAIN SCREEN
+    // ---------------------------------------------
 
     Serial.println("[BOOT] Main screen");
 
@@ -92,13 +113,10 @@ void setup() {
 // TOUCH HANDLER
 // =====================================================
 
+/*
 void handleMainScreenTouch() {
 
     bool touched = touchAvailable();
-
-    // ---------------------------------------------
-    // TOUCH PRESSED
-    // ---------------------------------------------
 
     if (touched && !touchWasDown) {
 
@@ -144,10 +162,6 @@ void handleMainScreenTouch() {
         }
     }
 
-    // ---------------------------------------------
-    // TOUCH RELEASED
-    // ---------------------------------------------
-
     else if (!touched && touchWasDown) {
 
         touchWasDown = false;
@@ -184,6 +198,7 @@ void handleMainScreenTouch() {
         activeButton = -1;
     }
 }
+*/
 
 
 // =====================================================
@@ -192,7 +207,11 @@ void handleMainScreenTouch() {
 
 void loop() {
 
-    handleMainScreenTouch();
+    // Ancien fonctionnement tactile conservé :
+    //
+    // handleMainScreenTouch();
+    // delay(10);
 
-    delay(10);
+    // Test d'affichage uniquement.
+    delay(1000);
 }

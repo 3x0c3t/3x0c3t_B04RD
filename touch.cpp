@@ -11,17 +11,31 @@ XPT2046_Touchscreen touch(
 );
 
 // =====================================================
+// SPI DEVICE SELECTION
+// =====================================================
+
+static void touchSelect() {
+
+    digitalWrite(TFT_CS, HIGH);
+    digitalWrite(TOUCH_CS, LOW);
+}
+
+static void touchDeselect() {
+
+    digitalWrite(TOUCH_CS, HIGH);
+}
+
+// =====================================================
 // INITIALISATION
 // =====================================================
 
 void touchInit() {
 
-    pinMode(TOUCH_CS, OUTPUT);
-    digitalWrite(TOUCH_CS, HIGH);
-
-    // Désactivation du TFT sur le bus SPI partagé
     pinMode(TFT_CS, OUTPUT);
+    pinMode(TOUCH_CS, OUTPUT);
+
     digitalWrite(TFT_CS, HIGH);
+    digitalWrite(TOUCH_CS, HIGH);
 
     touch.begin();
 
@@ -36,7 +50,13 @@ void touchInit() {
 
 bool touchAvailable() {
 
-    return touch.touched();
+    touchSelect();
+
+    bool detected = touch.touched();
+
+    touchDeselect();
+
+    return detected;
 }
 
 // =====================================================
@@ -48,14 +68,20 @@ bool touchReadRaw(
     int16_t &y
 ) {
 
-    if (!touch.touched()) {
+    touchSelect();
+
+    bool detected = touch.touched();
+
+    if (!detected) {
+
+        touchDeselect();
+
         return false;
     }
 
-    // Désactivation du TFT
-    digitalWrite(TFT_CS, HIGH);
-
     TS_Point point = touch.getPoint();
+
+    touchDeselect();
 
     x = point.x;
     y = point.y;
