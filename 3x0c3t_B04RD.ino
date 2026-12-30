@@ -48,52 +48,9 @@ void setup() {
     splashscreenShow();
 
     // ---------------------------------------------
-    // TOUCH INITIALIZATION
-    // ---------------------------------------------
-
-    /*
-    Serial.println("[BOOT] Touch initialization");
-
-    touchInit();
-    */
-
-    // ---------------------------------------------
-    // CALIBRATION
-    // ---------------------------------------------
-
-    /*
-    Serial.println("[BOOT] Checking calibration");
-
-    if (calibrationLoad()) {
-
-        Serial.println("[BOOT] Calibration found");
-
-    } else {
-
-        Serial.println("[BOOT] Calibration required");
-
-        bool calibrated = false;
-
-        while (!calibrated) {
-
-            calibrated = calibrationRun();
-
-            if (!calibrated) {
-
-                Serial.println("[BOOT] Calibration failed");
-                Serial.println("[BOOT] Retrying...");
-
-                delay(1000);
-            }
-        }
-    }
-    */
-
-    // ---------------------------------------------
     // DISPLAY DIAGNOSTIC
     // ---------------------------------------------
-
-
+    // INSERT HERE DEBUG CODE
 
     // ---------------------------------------------
     // MAIN SCREEN

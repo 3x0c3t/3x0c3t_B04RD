@@ -317,32 +317,6 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
 
 void displayMainScreen() {
 
-    /*
-    // ---------------------------------------------
-    // ANCIENNE VERSION
-    // CONSERVÉE POUR RÉFÉRENCE
-    // ---------------------------------------------
-
-    Serial.println("[SCREEN] Clear");
-
-    tft.fillScreen(COLOR_BACKGROUND);
-
-    delay(500);
-
-    Serial.println("[SCREEN] Header");
-
-    displayHeader();
-
-    delay(2000);
-
-    Serial.println("[SCREEN] Header test completed");
-    */
-
-
-    // ---------------------------------------------
-    // CURRENT VERSION
-    // ---------------------------------------------
-
     Serial.println("[SCREEN] Clear");
 
     tft.fillScreen(COLOR_BACKGROUND);
