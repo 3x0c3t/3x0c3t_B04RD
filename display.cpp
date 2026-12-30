@@ -64,44 +64,126 @@ void displaySplash() {
 
 void displayHeader() {
 
+    int16_t textX;
+    int16_t textY;
+    uint16_t textW;
+    uint16_t textH;
+
+
+    // ---------------------------------------------
+    // HEADER BACKGROUND
+    // ---------------------------------------------
+
     tft.fillRect(
         0,
         0,
         SCREEN_WIDTH,
         28,
-        COLOR_HEADER
+        HEADER_BG
     );
 
-    tft.setTextColor(COLOR_FOREGROUND);
+
+    // ---------------------------------------------
+    // HEADER TITLE - CENTERED
+    // ---------------------------------------------
 
     tft.setTextSize(2);
+    tft.setTextColor(HEADER_TXT);
+    tft.setTextWrap(false);
 
-    tft.setCursor(8, 7);
+    tft.getTextBounds(
+        PROJECT_NAME,
+        0,
+        0,
+        &textX,
+        &textY,
+        &textW,
+        &textH
+    );
+
+    tft.setCursor(
+        (SCREEN_WIDTH - textW) / 2 - textX,
+        (28 - textH) / 2 - textY
+    );
 
     tft.print(PROJECT_NAME);
 
+
+    // ---------------------------------------------
+    // HEADER BOTTOM LINE
+    // ---------------------------------------------
+
     tft.drawFastHLine(
         0,
-        29,
+        28,
         SCREEN_WIDTH,
-        COLOR_ACCENT
+        HEADER_LGN
     );
+
+
+    // ---------------------------------------------
+    // STATUS BACKGROUND
+    // ---------------------------------------------
 
     tft.fillRect(
         0,
-        30,
+        29,
         SCREEN_WIDTH,
-        38,
+        39,
         COLOR_BACKGROUND
     );
 
+
+    // ---------------------------------------------
+    // WIFI STATUS - CENTERED
+    // ---------------------------------------------
+
     tft.setTextSize(1);
+    tft.setTextColor(COLOR_FOREGROUND);
 
-    tft.setCursor(8, 36);
-    tft.print("WiFi: NOT CONNECTED");
+    const char* wifiStatus = "WiFi: NOT CONNECTED";
 
-    tft.setCursor(8, 50);
-    tft.print("Signal: ---");
+    tft.getTextBounds(
+        wifiStatus,
+        0,
+        0,
+        &textX,
+        &textY,
+        &textW,
+        &textH
+    );
+
+    tft.setCursor(
+        (SCREEN_WIDTH - textW) / 2 - textX,
+        36
+    );
+
+    tft.print(wifiStatus);
+
+
+    // ---------------------------------------------
+    // SIGNAL STATUS - CENTERED
+    // ---------------------------------------------
+
+    const char* signalStatus = "Signal: ---";
+
+    tft.getTextBounds(
+        signalStatus,
+        0,
+        0,
+        &textX,
+        &textY,
+        &textW,
+        &textH
+    );
+
+    tft.setCursor(
+        (SCREEN_WIDTH - textW) / 2 - textX,
+        50
+    );
+
+    tft.print(signalStatus);
+
 }
 
 // =====================================================
