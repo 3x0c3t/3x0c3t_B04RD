@@ -3,11 +3,6 @@
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
-#include "config.h"
-#include "display.h"
-
-Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
-
 // =====================================================
 // INITIALISATION
 // =====================================================
