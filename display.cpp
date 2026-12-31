@@ -1,6 +1,11 @@
 #include "config.h"
 #include "display.h"
 
+
+// =====================================================
+// TFT INSTANCE
+// =====================================================
+
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
 
@@ -34,6 +39,8 @@ void displayInit() {
 
 void displaySplash() {
 
+    Serial.println("[DISPLAY] SplashScreen START");
+
     tft.fillScreen(COLOR_BACKGROUND);
 
     tft.setTextColor(COLOR_FOREGROUND);
@@ -58,43 +65,14 @@ void displaySplash() {
     tft.setCursor(65, 205);
     tft.println("M4K3 W1TH L0VE");
 
+    Serial.println("[DISPLAY] SplashScreen COMPLETE");
+
     delay(SPLASH_DURATION);
 }
 
-
 // =====================================================
-// DISPLAY RGB DIAGNOSTIC
+// MAIN_SCREEN
 // =====================================================
-
-void displayTestColors() {
-
-    Serial.println("[DISPLAY TEST] RED");
-
-    tft.fillScreen(ILI9341_RED);
-    delay(1000);
-
-
-    Serial.println("[DISPLAY TEST] GREEN");
-
-    tft.fillScreen(ILI9341_GREEN);
-    delay(1000);
-
-
-    Serial.println("[DISPLAY TEST] BLUE");
-
-    tft.fillScreen(ILI9341_BLUE);
-    delay(1000);
-
-
-    Serial.println("[DISPLAY TEST] BLACK");
-
-    tft.fillScreen(ILI9341_BLACK);
-    delay(1000);
-
-
-    Serial.println("[DISPLAY TEST] Completed");
-}
-
 
 // =====================================================
 // HEADER
@@ -109,7 +87,11 @@ void displayHeader() {
     uint16_t textW;
     uint16_t textH;
 
+
+    // ---------------------------------------------
     // HEADER BACKGROUND
+    // ---------------------------------------------
+
     Serial.println("[HEADER] Background START");
 
     tft.fillRect(
@@ -121,14 +103,15 @@ void displayHeader() {
     Serial.println("[HEADER] Background OK");
 
 
-    // HEADER TITLE
-    Serial.println("[HEADER] Title setup");
+    // ---------------------------------------------
+    // PROJECT TITLE
+    // ---------------------------------------------
+
+    Serial.println("[HEADER] Title START");
 
     tft.setTextSize(2);
     tft.setTextColor(HEADER_TXT);
     tft.setTextWrap(false);
-
-    Serial.println("[HEADER] getTextBounds START");
 
     tft.getTextBounds(
         PROJECT_NAME,
@@ -136,8 +119,6 @@ void displayHeader() {
         &textX, &textY,
         &textW, &textH
     );
-
-    Serial.println("[HEADER] getTextBounds OK");
 
     Serial.print("[HEADER] Text dimensions: ");
     Serial.print(textW);
@@ -149,15 +130,14 @@ void displayHeader() {
         (28 - textH) / 2 - textY
     );
 
-    Serial.println("[HEADER] Print title START");
-
     tft.print(PROJECT_NAME);
 
-    Serial.println("[HEADER] Print title OK");
+    Serial.println("[HEADER] Title COMPLETE");
 
 
+    // ---------------------------------------------
     // HEADER BOTTOM LINE
-    Serial.println("[HEADER] Line START");
+    // ---------------------------------------------
 
     tft.drawFastHLine(
         0, 28,
@@ -165,23 +145,18 @@ void displayHeader() {
         HEADER_LGN
     );
 
-    Serial.println("[HEADER] Line OK");
 
+    // ---------------------------------------------
+    // WIFI STATUS
+    // ---------------------------------------------
 
-    // STATUS BACKGROUND
-    Serial.println("[HEADER] Status background START");
+    Serial.println("[HEADER] WiFi START");
 
     tft.fillRect(
         0, 29,
         SCREEN_WIDTH, 39,
         COLOR_BACKGROUND
     );
-
-    Serial.println("[HEADER] Status background OK");
-
-
-    // WIFI STATUS
-    Serial.println("[HEADER] WiFi START");
 
     tft.setTextSize(1);
     tft.setTextColor(COLOR_FOREGROUND);
@@ -205,7 +180,10 @@ void displayHeader() {
     Serial.println("[HEADER] WiFi OK");
 
 
+    // ---------------------------------------------
     // SIGNAL STATUS
+    // ---------------------------------------------
+
     Serial.println("[HEADER] Signal START");
 
     const char* signalStatus = "Signal: ---";
@@ -231,45 +209,35 @@ void displayHeader() {
 
 
 // =====================================================
-// FOOTER
-// =====================================================
-
-void displayFooter() {
-
-    tft.drawFastHLine(
-        0, 294,
-        SCREEN_WIDTH,
-        COLOR_ACCENT
-    );
-
-    tft.setTextColor(COLOR_ACCENT);
-    tft.setTextSize(1);
-
-    tft.setCursor(58, 305);
-
-    tft.print("3x0c3t - 2026");
-}
-
-
-// =====================================================
-// MAIN SCREEN BUTTONS
+// BUTTONS
 // =====================================================
 
 static const char* MAIN_BUTTON_LABELS[] = {
+
     "DISPLAY TEST",
     "WiFi CONFIG",
     "SYSTEM INFO",
     "OTHER TESTS"
 };
 
+
 static const int16_t MAIN_BUTTON_Y[] = {
-    115, 158, 201, 244
+
+    115,
+    158,
+    201,
+    244
 };
+
 
 static const int16_t MAIN_BUTTON_X = 15;
 static const int16_t MAIN_BUTTON_W = 210;
 static const int16_t MAIN_BUTTON_H = 34;
 
+
+// ---------------------------------------------
+// BUTTON DETECTION
+// ---------------------------------------------
 
 int8_t displayMainButtonAt(int16_t x, int16_t y) {
 
@@ -281,6 +249,7 @@ int8_t displayMainButtonAt(int16_t x, int16_t y) {
             y >= MAIN_BUTTON_Y[i] &&
             y < MAIN_BUTTON_Y[i] + MAIN_BUTTON_H
         ) {
+
             return i;
         }
     }
@@ -289,9 +258,14 @@ int8_t displayMainButtonAt(int16_t x, int16_t y) {
 }
 
 
+// ---------------------------------------------
+// BUTTON DRAWING
+// ---------------------------------------------
+
 void displayMainButtonDraw(uint8_t index, bool pressed) {
 
     if (index >= 4) return;
+
 
     uint16_t background = pressed
         ? COLOR_ACCENT
@@ -300,6 +274,7 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
     uint16_t foreground = pressed
         ? COLOR_BACKGROUND
         : COLOR_FOREGROUND;
+
 
     tft.fillRoundRect(
         MAIN_BUTTON_X,
@@ -310,6 +285,7 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
         background
     );
 
+
     tft.drawRoundRect(
         MAIN_BUTTON_X,
         MAIN_BUTTON_Y[index],
@@ -318,6 +294,7 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
         5,
         COLOR_ACCENT
     );
+
 
     tft.setTextColor(foreground);
     tft.setTextSize(1);
@@ -331,40 +308,112 @@ void displayMainButtonDraw(uint8_t index, bool pressed) {
 }
 
 
+// ---------------------------------------------
+// DRAW ALL BUTTONS
+// ---------------------------------------------
+
+void displayMainButtons() {
+
+    Serial.println("[BUTTONS] START");
+
+    for (uint8_t i = 0; i < 4; i++) {
+
+        Serial.print("[BUTTONS] Drawing button ");
+        Serial.println(i);
+
+        displayMainButtonDraw(i, false);
+    }
+
+    Serial.println("[BUTTONS] COMPLETE");
+}
+
+
 // =====================================================
-// MAIN SCREEN
+// FOOTER
+// =====================================================
+
+void displayFooter() {
+
+    Serial.println("[FOOTER] START");
+
+    tft.drawFastHLine(
+        0, 294,
+        SCREEN_WIDTH,
+        COLOR_ACCENT
+    );
+
+    tft.setTextColor(COLOR_ACCENT);
+    tft.setTextSize(1);
+
+    tft.setCursor(58, 305);
+
+    tft.print("3x0c3t - 2026");
+
+    Serial.println("[FOOTER] COMPLETE");
+}
+
+
+// =====================================================
+// MAIN SCREEN RENDERING
 // =====================================================
 
 void displayMainScreen() {
 
-    Serial.println("[SCREEN] Clear");
+    Serial.println("================================");
+    Serial.println("[SCREEN] MAIN SCREEN START");
+    Serial.println("================================");
+
+
+    // ---------------------------------------------
+    // CLEAR SCREEN
+    // ---------------------------------------------
+
+    Serial.println("[SCREEN] Clear START");
 
     tft.fillScreen(COLOR_BACKGROUND);
 
-    delay(500);
+    Serial.println("[SCREEN] Clear COMPLETE");
 
 
-    Serial.println("[SCREEN] Header");
+    // ---------------------------------------------
+    // HEADER
+    // Title + WiFi + Signal
+    // ---------------------------------------------
+
+    Serial.println("[SCREEN] Header START");
 
     displayHeader();
 
-
-    // ---------------------------------------------
-    // FOOTER
-    // ---------------------------------------------
-
-    displayFooter();
+    Serial.println("[SCREEN] Header COMPLETE");
 
 
     // ---------------------------------------------
     // BUTTONS
     // ---------------------------------------------
 
-    for (uint8_t i = 0; i < 4; i++) {
+    Serial.println("[SCREEN] Buttons START");
 
-        displayMainButtonDraw(i, false);
-    }
+    displayMainButtons();
+
+    Serial.println("[SCREEN] Buttons COMPLETE");
 
 
+    // ---------------------------------------------
+    // FOOTER
+    // ---------------------------------------------
+
+    Serial.println("[SCREEN] Footer START");
+
+    displayFooter();
+
+    Serial.println("[SCREEN] Footer COMPLETE");
+
+
+    // ---------------------------------------------
+    // COMPLETE
+    // ---------------------------------------------
+
+    Serial.println("================================");
     Serial.println("[SCREEN] Main screen completed");
+    Serial.println("================================");
 }
