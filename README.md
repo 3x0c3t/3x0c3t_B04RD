@@ -1,10 +1,12 @@
 # 3x0c3t_B04RD
 
-**ESP8266 TFT Touchscreen Diagnostic Interface**
+### ESP8266 TFT Touchscreen Diagnostic Interface
 
-A modular touchscreen diagnostic interface built around an ESP8266 NodeMCU, an ILI9341 TFT display and an XPT2046 touch controller.
+A modular touchscreen diagnostic interface built around an ESP8266 NodeMCU, an ILI9341 TFT display and an XPT2046 resistive touchscreen controller.
 
-The project provides a graphical interface for hardware diagnostics, touchscreen calibration and future system monitoring features.
+The project aims to provide a standalone graphical interface for display diagnostics, touchscreen calibration, hardware testing and future system monitoring features.
+
+**M4K3 W1TH LØVE**
 
 ---
 
@@ -16,22 +18,23 @@ The project provides a graphical interface for hardware diagnostics, touchscreen
 | Version | 1.0.0 |
 | Platform | ESP8266 |
 | Board | NodeMCU ESP-12E |
-| Display | ILI9341 |
-| Resolution | 240 × 320 |
+| Display Controller | ILI9341 |
+| Display Resolution | 240 × 320 |
 | Touch Controller | XPT2046 |
 | Communication | SPI |
 | Language | C++ / Arduino |
+| Development Environment | Arduino IDE |
 
 ---
 
-## HARDWARE
+## HARDWARE REQUIREMENTS
 
 ### Main Components
 
 - ESP8266 NodeMCU ESP-12E
 - 2.8" TFT SPI Display
-- ILI9341 Display Controller
-- XPT2046 Resistive Touch Controller
+- ILI9341 display controller
+- XPT2046 resistive touchscreen controller
 
 ### TFT PINOUT
 
@@ -56,40 +59,97 @@ The project provides a graphical interface for hardware diagnostics, touchscreen
 | T_DIN | D7 | GPIO13 |
 | T_DO | D6 | GPIO12 |
 
-The TFT and touch controller share the SPI bus.
+The TFT display and touchscreen controller share the SPI bus.
+
+Each device uses its own Chip Select pin.
 
 ---
 
 ## PROJECT FEATURES
 
-### V1.0.0
+### 1. SYSTEM INITIALIZATION
 
 - ESP8266 initialization
-- TFT initialization
-- Custom SplashScreen
-- Logo and slogan rendering
-- Touch controller initialization
-- Main graphical interface
-- Touchscreen calibration
-- Calibration data persistence using EEPROM
-- Touchscreen button interaction
-- Serial diagnostic output
-- Centralized display configuration
+- Serial diagnostic interface
+- SPI communication initialization
+- ILI9341 initialization
+- Configurable screen rotation
+- Centralized hardware configuration
 
-### SPLASHSCREEN
+### 2. SPLASHSCREEN
 
-The startup screen displays:
+Custom graphical startup screen.
+
+Features:
+
+- RGB565 logo rendering
+- RGB565 slogan rendering
+- Automatic horizontal centering
+- Automatic vertical centering
+- Configurable display duration
+- Flash-based graphical resources using PROGMEM
+
+The splashscreen uses preconverted RGB565 bitmaps.
+
+No external PNG decoder is required.
+
+Graphical resources:
 
 - 3x0c3t logo
 - M4K3 W1TH LØVE slogan
 
-Graphical resources are converted to RGB565 and stored in Flash memory using `PROGMEM`.
+### 3. TOUCHSCREEN CALIBRATION
 
-No external PNG decoder is required.
+Five-point touchscreen calibration system.
 
-### MAIN INTERFACE
+Features:
 
-The main screen provides four diagnostic entries:
+- Five calibration targets
+- Raw X/Y acquisition
+- Multiple sampling
+- Calibration validation
+- Screen coordinate conversion
+- Calibration persistence using EEPROM
+- Calibration version management
+- Automatic calibration loading during startup
+
+Calibration parameters:
+
+| Parameter | Description |
+|---|---|
+| CALIBRATION_MAGIC | Calibration data identifier |
+| CALIBRATION_VERSION | Data format version |
+| CALIBRATION_MARGIN | Screen calibration margin |
+| CALIBRATION_TIMEOUT | Calibration timeout |
+| CALIBRATION_SAMPLES | Number of samples |
+| CALIBRATION_TOLERANCE | Validation tolerance |
+| EEPROM_SIZE | EEPROM allocation |
+
+A valid calibration is automatically loaded at startup.
+
+If no valid calibration is found, the calibration procedure is launched.
+
+### 4. MAIN INTERFACE
+
+The main interface provides a graphical diagnostic menu.
+
+#### HEADER
+
+- Project name
+- Centered title
+- Header background
+- Header separator
+- WiFi connection status
+- Signal status
+
+Default status indicators:
+
+- WiFi: NOT CONNECTED
+- Signal: ---
+
+#### MAIN MENU
+
+Four graphical buttons:
 
 | Button | Function |
 |---|---|
@@ -98,17 +158,72 @@ The main screen provides four diagnostic entries:
 | SYSTEM INFO | System information |
 | OTHER TESTS | Additional diagnostics |
 
-### HEADER
+Button features:
 
-The interface uses a centralized RGB565 color configuration.
+- Rounded rectangles
+- RGB565 colors
+- Normal and pressed states
+- Touch coordinate detection
+- Button hit testing
 
-| Element | Color |
-|---|---|
-| Header background | Cyan |
-| Header text | Black |
-| Header separator | White |
-| Main background | Black |
-| Main foreground | White |
+#### FOOTER
+
+Displays project identification:
+
+`3x0c3t - 2026`
+
+### 5. DISPLAY DIAGNOSTICS
+
+The DISPLAY TEST module provides graphical diagnostics for the ILI9341 display.
+
+#### COLOR TEST
+
+RGB565 color palette including:
+
+- BLACK
+- WHITE
+- RED
+- GREEN
+- BLUE
+- CYAN
+- MAGENTA
+- YELLOW
+- ORANGE
+- PURPLE
+- PINK
+- GRAY
+- DARK GRAY
+- LIGHT GRAY
+- BROWN
+- NAVY
+
+#### FONT TEST
+
+Font rendering tests:
+
+- Font sizes 1 to 8
+- Alphabet characters
+- Numbers
+- Special characters
+- Text rendering and positioning
+
+#### GEOMETRY TEST
+
+Graphical primitive tests:
+
+- Pixels
+- Lines
+- Rectangles
+- Filled rectangles
+- Rounded rectangles
+- Circles
+- Triangles
+
+The diagnostic interface includes navigation controls:
+
+- PREV
+- NEXT
+- BACK
 
 ---
 
@@ -121,14 +236,17 @@ The interface uses a centralized RGB565 color configuration.
 │
 ├── config.h
 │
+├── display.cpp
+├── display.h
+│
+├── displayTest.cpp
+├── displayTest.h
+│
 ├── splashscreen.cpp
 ├── splashscreen.h
 │
 ├── splash_logo.h
 ├── splash_slogan.h
-│
-├── display.cpp
-├── display.h
 │
 ├── touch.cpp
 ├── touch.h
@@ -144,34 +262,52 @@ The interface uses a centralized RGB565 color configuration.
 └── README.md
 ```
 
-### MODULES
+### MODULE RESPONSIBILITIES
 
 | Module | Responsibility |
 |---|---|
-| `3x0c3t_B04RD.ino` | Main program, initialization and event handling |
-| `config.h` | Hardware, system and graphical configuration |
-| `splashscreen.cpp` | Startup screen rendering |
-| `splash_logo.h` | Logo RGB565 bitmap |
-| `splash_slogan.h` | Slogan RGB565 bitmap |
-| `display.cpp` | TFT initialization and graphical interface |
-| `touch.cpp` | Touch controller management |
-| `calibration.cpp` | Touchscreen calibration and EEPROM persistence |
+| 3x0c3t_B04RD.ino | Main program and startup sequence |
+| config.h | Centralized project configuration |
+| display.cpp / .h | TFT initialization and main interface |
+| displayTest.cpp / .h | Display diagnostic interface |
+| splashscreen.cpp / .h | Splashscreen rendering |
+| splash_logo.h | Logo RGB565 bitmap |
+| splash_slogan.h | Slogan RGB565 bitmap |
+| touch.cpp / .h | XPT2046 touchscreen management |
+| calibration.cpp / .h | Calibration and EEPROM persistence |
+| medias/ | Original graphical resources |
+
+The project follows a modular architecture.
+
+Each functional component is separated to simplify development, maintenance and future extensions.
 
 ---
 
 ## CONFIGURATION
 
-All hardware and graphical parameters are centralized in `config.h`.
+All hardware and system parameters are centralized in `config.h`.
 
 ### DISPLAY
 
 ```cpp
 #define SCREEN_WIDTH       240
 #define SCREEN_HEIGHT      320
+
 #define TFT_ROTATION       2
+
+#define TFT_CS             D8
+#define TFT_DC             D4
+#define TFT_RST            D0
 ```
 
-### TOUCH CALIBRATION
+### TOUCHSCREEN
+
+```cpp
+#define TOUCH_CS           D3
+#define TOUCH_IRQ          D1
+```
+
+### CALIBRATION
 
 ```cpp
 #define CALIBRATION_MAGIC       0x3C0C3E01UL
@@ -189,43 +325,38 @@ All hardware and graphical parameters are centralized in `config.h`.
 
 ```cpp
 #define SERIAL_BAUD        115200
+
 #define SPLASH_DURATION    2000
 ```
 
-### GRAPHICAL COLORS
+`SPLASH_DURATION` controls the splashscreen display time in milliseconds.
 
-Colors use the RGB565 format.
+### COLORS
 
-General interface:
+All interface colors use RGB565 encoding.
 
-```cpp
-#define COLOR_BACKGROUND   0x0000
-#define COLOR_FOREGROUND   0xFFFF
-#define COLOR_ACCENT       0x07FF
+The configuration includes:
 
-#define COLOR_BUTTON       0x2124
-#define COLOR_BORDER       0x07FF
-```
-
-Header:
-
-```cpp
-#define HEADER_BG          0x07FF
-#define HEADER_TXT         0x0000
-#define HEADER_LGN         0xFFFF
-```
+- COLOR_BACKGROUND
+- COLOR_FOREGROUND
+- COLOR_ACCENT
+- COLOR_BUTTON
+- COLOR_BORDER
+- HEADER_BG
+- HEADER_TXT
+- HEADER_LGN
 
 ---
 
-## LIBRARIES
+## REQUIRED LIBRARIES
 
-Required Arduino libraries:
+### Arduino Libraries
 
-- [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library)
-- [Adafruit ILI9341](https://github.com/adafruit/Adafruit_ILI9341)
-- [XPT2046_Touchscreen](https://github.com/PaulStoffregen/XPT2046_Touchscreen)
+- Adafruit GFX Library
+- Adafruit ILI9341
+- XPT2046_Touchscreen
 
-Additional ESP8266 support:
+### ESP8266 Core
 
 - ESP8266 Arduino Core
 - SPI
@@ -243,9 +374,9 @@ git clone https://github.com/3x0c3t/3x0c3t_B04RD.git
 cd 3x0c3t_B04RD
 ```
 
-### 2. Install the libraries
+### 2. Install dependencies
 
-Install the required libraries using the Arduino Library Manager.
+Install the required libraries through the Arduino Library Manager.
 
 ### 3. Select the board
 
@@ -255,19 +386,21 @@ In Arduino IDE:
 Board: NodeMCU 1.0 (ESP-12E Module)
 ```
 
-### 4. Configure the hardware
+### 4. Configure hardware
 
 Check the pin assignments in `config.h`.
 
+Verify the TFT and touchscreen SPI connections.
+
 ### 5. Compile and upload
 
-Compile the project and upload it to the ESP8266.
+Compile the project and upload the firmware to the ESP8266.
 
 ---
 
 ## STARTUP SEQUENCE
 
-The initialization sequence is:
+The firmware follows this initialization sequence:
 
 ```text
 POWER ON
@@ -279,33 +412,111 @@ SERIAL INITIALIZATION
 DISPLAY INITIALIZATION
    |
    v
+ILI9341 INITIALIZATION
+   |
+   v
 SPLASHSCREEN
    |
    v
 TOUCH INITIALIZATION
    |
    v
+XPT2046 INITIALIZATION
+   |
+   v
 CALIBRATION CHECK
    |
-   +---- Calibration found
+   +---- VALID CALIBRATION
    |          |
    |          v
-   |     Load calibration
+   |     LOAD EEPROM DATA
    |
-   +---- Calibration missing
+   +---- INVALID CALIBRATION
               |
               v
-       Run calibration
+       RUN CALIBRATION
               |
               v
-       Save calibration
+       VALIDATE CALIBRATION
               |
               v
-         MAIN SCREEN
+         SAVE EEPROM
               |
               v
-        SYSTEM READY
+          MAIN SCREEN
+              |
+              v
+         SYSTEM READY
 ```
+
+---
+
+## SERIAL DIAGNOSTICS
+
+Serial communication operates at 115200 baud.
+
+Diagnostic messages use structured prefixes.
+
+| Prefix | Description |
+|---|---|
+| [BOOT] | Startup sequence |
+| [DISPLAY] | Display initialization |
+| [SPLASH] | Splashscreen |
+| [TOUCH] | Touchscreen operations |
+| [CALIBRATION] | Calibration operations |
+| [SCREEN] | Screen rendering |
+| [HEADER] | Header rendering |
+| [BUTTON] | Button interactions |
+| [MEM] | Memory diagnostics |
+
+Example:
+
+```text
+[DISPLAY] ILI9341 initialized
+[BOOT] Splashscreen
+[BOOT] Touch initialization
+[TOUCH] XPT2046 initialized
+[BOOT] Checking calibration
+[CALIBRATION] Valid calibration found
+[BOOT] Loading saved calibration
+[BOOT] Main screen
+[SCREEN] Clear
+[SCREEN] Header
+[BOOT] SYSTEM READY
+```
+
+---
+
+## CURRENT DEVELOPMENT STATUS
+
+| Component | Status |
+|---|---|
+| ESP8266 initialization | Implemented |
+| SPI communication | Implemented |
+| ILI9341 initialization | Implemented |
+| RGB565 SplashScreen | Implemented |
+| Logo and slogan rendering | Implemented |
+| XPT2046 initialization | Implemented |
+| Touchscreen calibration | Implemented |
+| EEPROM persistence | Implemented |
+| Main interface layout | Under debugging |
+| Header rendering | Under debugging |
+| Main menu buttons | Implemented |
+| Touch coordinate detection | Implemented |
+| Display diagnostic module | Under integration/testing |
+| WiFi configuration | Planned |
+| System information | Planned |
+| Additional hardware tests | Planned |
+
+### KNOWN DEVELOPMENT ISSUE
+
+The MainScreen currently presents a white-screen problem after the SplashScreen.
+
+The display initialization, SplashScreen rendering, touchscreen initialization and calibration loading have been confirmed through serial diagnostics.
+
+The current investigation focuses on the MainScreen rendering sequence, particularly the Header drawing operations.
+
+No hardware fault has been confirmed.
 
 ---
 
@@ -313,15 +524,16 @@ CALIBRATION CHECK
 
 | Version | Feature | Status |
 |---|---|---|
-| V1.0 | Initial interface and hardware initialization | Implemented |
-| V1.1 | Touchscreen calibration | Implemented |
-| V1.2 | EEPROM calibration persistence | Implemented |
-| V1.3 | Date and time | Planned |
-| V1.4 | Display diagnostics | Planned |
-| V1.5 | WiFi scanner | Planned |
-| V1.6 | WiFi configuration | Planned |
-| V1.7 | System information | Planned |
-| V1.8 | Additional hardware tests | Planned |
+| V1.0 | Hardware initialization | Implemented |
+| V1.1 | SplashScreen | Implemented |
+| V1.2 | Touchscreen calibration | Implemented |
+| V1.3 | EEPROM persistence | Implemented |
+| V1.4 | Main graphical interface | In development |
+| V1.5 | Display diagnostics | In development |
+| V1.6 | Touchscreen navigation | In development |
+| V1.7 | WiFi configuration | Planned |
+| V1.8 | System information | Planned |
+| V1.9 | Additional hardware tests | Planned |
 
 ---
 
@@ -335,4 +547,6 @@ Designed, developed and built by 3x0c3t.
 
 ## REPOSITORY
 
-https://github.com/3x0c3t/3x0c3t_B04RD
+[3x0c3t_B04RD - GitHub](https://github.com/3x0c3t/3x0c3t_B04RD)
+
+---

@@ -102,15 +102,15 @@ void displayTestColors() {
 
 void displayHeader() {
 
+    Serial.println("[HEADER] START");
+
     int16_t textX;
     int16_t textY;
     uint16_t textW;
     uint16_t textH;
 
-
-    // ---------------------------------------------
     // HEADER BACKGROUND
-    // ---------------------------------------------
+    Serial.println("[HEADER] Background START");
 
     tft.fillRect(
         0, 0,
@@ -118,14 +118,17 @@ void displayHeader() {
         HEADER_BG
     );
 
+    Serial.println("[HEADER] Background OK");
 
-    // ---------------------------------------------
-    // HEADER TITLE - CENTERED
-    // ---------------------------------------------
+
+    // HEADER TITLE
+    Serial.println("[HEADER] Title setup");
 
     tft.setTextSize(2);
     tft.setTextColor(HEADER_TXT);
     tft.setTextWrap(false);
+
+    Serial.println("[HEADER] getTextBounds START");
 
     tft.getTextBounds(
         PROJECT_NAME,
@@ -134,17 +137,27 @@ void displayHeader() {
         &textW, &textH
     );
 
+    Serial.println("[HEADER] getTextBounds OK");
+
+    Serial.print("[HEADER] Text dimensions: ");
+    Serial.print(textW);
+    Serial.print(" x ");
+    Serial.println(textH);
+
     tft.setCursor(
         (SCREEN_WIDTH - textW) / 2 - textX,
         (28 - textH) / 2 - textY
     );
 
+    Serial.println("[HEADER] Print title START");
+
     tft.print(PROJECT_NAME);
 
+    Serial.println("[HEADER] Print title OK");
 
-    // ---------------------------------------------
+
     // HEADER BOTTOM LINE
-    // ---------------------------------------------
+    Serial.println("[HEADER] Line START");
 
     tft.drawFastHLine(
         0, 28,
@@ -152,10 +165,11 @@ void displayHeader() {
         HEADER_LGN
     );
 
+    Serial.println("[HEADER] Line OK");
 
-    // ---------------------------------------------
+
     // STATUS BACKGROUND
-    // ---------------------------------------------
+    Serial.println("[HEADER] Status background START");
 
     tft.fillRect(
         0, 29,
@@ -163,10 +177,11 @@ void displayHeader() {
         COLOR_BACKGROUND
     );
 
+    Serial.println("[HEADER] Status background OK");
 
-    // ---------------------------------------------
-    // WIFI STATUS - CENTERED
-    // ---------------------------------------------
+
+    // WIFI STATUS
+    Serial.println("[HEADER] WiFi START");
 
     tft.setTextSize(1);
     tft.setTextColor(COLOR_FOREGROUND);
@@ -187,10 +202,11 @@ void displayHeader() {
 
     tft.print(wifiStatus);
 
+    Serial.println("[HEADER] WiFi OK");
 
-    // ---------------------------------------------
-    // SIGNAL STATUS - CENTERED
-    // ---------------------------------------------
+
+    // SIGNAL STATUS
+    Serial.println("[HEADER] Signal START");
 
     const char* signalStatus = "Signal: ---";
 
@@ -207,6 +223,10 @@ void displayHeader() {
     );
 
     tft.print(signalStatus);
+
+    Serial.println("[HEADER] Signal OK");
+
+    Serial.println("[HEADER] COMPLETE");
 }
 
 
