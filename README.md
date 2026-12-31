@@ -7,7 +7,7 @@ A modular touchscreen diagnostic interface built around an ESP8266 NodeMCU, an I
 The project aims to provide a standalone graphical interface for display diagnostics, touchscreen calibration, hardware testing and future system monitoring features.
 
 **M4K3 W1TH LØVE**
-
+by **-3xØc3t-**
 ---
 
 ## PROJECT INFORMATION
@@ -541,7 +541,7 @@ No hardware fault has been confirmed.
 
 **M4K3 W1TH LØVE**
 
-Designed, developed and built by 3x0c3t.
+Designed, developed and built by -3xØc3t-.
 
 ---
 
