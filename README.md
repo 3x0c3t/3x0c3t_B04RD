@@ -8,7 +8,7 @@ The project aims to provide a standalone graphical interface for display diagnos
 
 **M4K3 W1TH LØVE**
 
-by <span style="color: cyan;">**-3xØc3t-**</span>
+**-3xØc3t-**
 ---
 
 ## PROJECT INFORMATION
