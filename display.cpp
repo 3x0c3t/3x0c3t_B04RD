@@ -1,5 +1,6 @@
 #include "config.h"
 #include "display.h"
+#include <ESP8266WiFi.h>
 
 
 // =====================================================
@@ -78,6 +79,7 @@ void displaySplash() {
 // HEADER
 // =====================================================
 
+
 void displayHeader() {
 
     Serial.println("[HEADER] START");
@@ -87,27 +89,7 @@ void displayHeader() {
     uint16_t textW;
     uint16_t textH;
 
-
-    // ---------------------------------------------
-    // HEADER BACKGROUND
-    // ---------------------------------------------
-
-    Serial.println("[HEADER] Background START");
-
-    tft.fillRect(
-        0, 0,
-        SCREEN_WIDTH, 28,
-        HEADER_BG
-    );
-
-    Serial.println("[HEADER] Background OK");
-
-
-    // ---------------------------------------------
-    // PROJECT TITLE
-    // ---------------------------------------------
-
-    Serial.println("[HEADER] Title START");
+    tft.fillRect(0, 0, SCREEN_WIDTH, 28, HEADER_BG);
 
     tft.setTextSize(2);
     tft.setTextColor(HEADER_TXT);
@@ -120,11 +102,6 @@ void displayHeader() {
         &textW, &textH
     );
 
-    Serial.print("[HEADER] Text dimensions: ");
-    Serial.print(textW);
-    Serial.print(" x ");
-    Serial.println(textH);
-
     tft.setCursor(
         (SCREEN_WIDTH - textW) / 2 - textX,
         (28 - textH) / 2 - textY
@@ -132,81 +109,122 @@ void displayHeader() {
 
     tft.print(PROJECT_NAME);
 
-    Serial.println("[HEADER] Title COMPLETE");
-
-
-    // ---------------------------------------------
-    // HEADER BOTTOM LINE
-    // ---------------------------------------------
-
     tft.drawFastHLine(
         0, 28,
         SCREEN_WIDTH,
         HEADER_LGN
     );
 
+    Serial.println("[HEADER] COMPLETE");
+}
 
-    // ---------------------------------------------
-    // WIFI STATUS
-    // ---------------------------------------------
 
-    Serial.println("[HEADER] WiFi START");
+// =====================================================
+// SYSTEM STATUS
+// =====================================================
+
+void displaySystemStatus() {
+
+    Serial.println("[SYSTEM] Drawing firmware version");
 
     tft.fillRect(
-        0, 29,
-        SCREEN_WIDTH, 39,
+        0, 32,
+        SCREEN_WIDTH, 14,
         COLOR_BACKGROUND
     );
 
     tft.setTextSize(1);
-    tft.setTextColor(COLOR_FOREGROUND);
+    tft.setTextColor(COLOR_ACCENT);
 
-    const char* wifiStatus = "WiFi: NOT CONNECTED";
+    tft.setCursor(10, 35);
 
-    tft.getTextBounds(
-        wifiStatus,
-        0, 0,
-        &textX, &textY,
-        &textW, &textH
-    );
+    tft.print("FIRMWARE VERSION: ");
+    tft.print(PROJECT_VERSION);
 
-    tft.setCursor(
-        (SCREEN_WIDTH - textW) / 2 - textX,
-        36
-    );
-
-    tft.print(wifiStatus);
-
-    Serial.println("[HEADER] WiFi OK");
-
-
-    // ---------------------------------------------
-    // SIGNAL STATUS
-    // ---------------------------------------------
-
-    Serial.println("[HEADER] Signal START");
-
-    const char* signalStatus = "Signal: ---";
-
-    tft.getTextBounds(
-        signalStatus,
-        0, 0,
-        &textX, &textY,
-        &textW, &textH
-    );
-
-    tft.setCursor(
-        (SCREEN_WIDTH - textW) / 2 - textX,
-        50
-    );
-
-    tft.print(signalStatus);
-
-    Serial.println("[HEADER] Signal OK");
-
-    Serial.println("[HEADER] COMPLETE");
+    displayNetworkStatus();
 }
 
+
+// =====================================================
+// NETWORK STATUS
+// =====================================================
+
+void displayNetworkStatus() {
+
+    tft.fillRect(
+        0, 49,
+        SCREEN_WIDTH, 55,
+        COLOR_BACKGROUND
+    );
+
+    tft.setTextSize(1);
+    tft.setTextWrap(false);
+
+    if (WiFi.status() == WL_CONNECTED) {
+
+        tft.setTextColor(0x07E0); // GREEN
+
+        tft.setCursor(10, 51);
+        tft.print("WIFI: CONNECTED");
+
+        // SSID
+
+        tft.setTextColor(COLOR_FOREGROUND);
+        tft.setCursor(10, 64);
+
+        tft.print("SSID: ");
+
+        String ssid = WiFi.SSID();
+
+        if (ssid.length() > 29) {
+            ssid = ssid.substring(0, 29);
+        }
+
+        tft.print(ssid);
+
+        // IP ADDRESS
+
+        IPAddress ip = WiFi.localIP();
+
+        char ipText[16];
+
+        snprintf(
+            ipText,
+            sizeof(ipText),
+            "%u.%u.%u.%u",
+            ip[0], ip[1], ip[2], ip[3]
+        );
+
+        tft.setCursor(10, 77);
+        tft.print("IP: ");
+        tft.print(ipText);
+
+        // SIGNAL
+
+        tft.setCursor(10, 90);
+        tft.print("RSSI: ");
+        tft.print(WiFi.RSSI());
+        tft.print(" dBm");
+
+    } else {
+
+        tft.setTextColor(0xF800); // RED
+
+        tft.setCursor(10, 51);
+        tft.print("WIFI: DISCONNECTED");
+
+        tft.setTextColor(COLOR_FOREGROUND);
+
+        tft.setCursor(10, 64);
+        tft.print("SSID: --");
+
+        tft.setCursor(10, 77);
+        tft.print("IP: --");
+
+        tft.setCursor(10, 90);
+        tft.print("RSSI: --");
+    }
+}
 
 // =====================================================
 // BUTTONS
@@ -383,6 +401,8 @@ void displayMainScreen() {
     Serial.println("[SCREEN] Header START");
 
     displayHeader();
+
+    displaySystemStatus();
 
     Serial.println("[SCREEN] Header COMPLETE");
 

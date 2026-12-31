@@ -16,6 +16,8 @@ void displayTestColors();
 // DISPLAY SCREENS
 void displayMainScreen();
 void displayHeader();
+void displaySystemStatus();
+void displayNetworkStatus();
 void displayFooter();
 
 // MAIN SCREEN BUTTONS

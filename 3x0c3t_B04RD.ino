@@ -268,7 +268,22 @@ void handleMainScreenTouch() {
 
 void loop() {
 
+    static unsigned long lastNetworkUpdate = 0;
+
     handleMainScreenTouch();
+
+    // Update network information every 2 seconds.
+    // Never redraw the main screen.
+
+    if (
+        !displayTestIsActive() &&
+        millis() - lastNetworkUpdate >= 2000
+    ) {
+
+        lastNetworkUpdate = millis();
+
+        displayNetworkStatus();
+    }
 
     delay(10);
 }
