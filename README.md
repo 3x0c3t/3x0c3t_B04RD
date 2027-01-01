@@ -376,16 +376,22 @@ Diagnostic prefixes:
 | Version | Feature | Status |
 |---|---|---|
 | V1.0 | Hardware initialization | Implemented |
-| V1.1 | Splashscreen | Implemented |
-| V1.2 | Touchscreen calibration | Implemented |
-| V1.3 | EEPROM persistence | Implemented |
-| V1.4 | Main graphical interface | In development |
-| V1.5 | Display diagnostics | In development |
-| V1.6 | Touchscreen navigation | In development |
-| V1.7 | WiFi management | In development |
-| V1.8 | System information | Planned |
-| V1.9 | Additional hardware tests | Planned |
-| V2.0 | OTA firmware updates | Planned |
+| V1.0 | Splashscreen | Implemented |
+| V1.0 | Touchscreen calibration | Implemented |
+| V1.0 | EEPROM persistence | Implemented |
+| V1.0 | SPI communication | Implemented |
+| V1.0 | ILI9341 display initialization | Implemented |
+| V1.0 | XPT2046 touchscreen initialization | Implemented |
+| V1.0 | RGB565 graphical resources | Implemented |
+| V1.0 | Main interface layout | Implemented |
+| V1.0 | Header and footer | Implemented |
+| V1.0 | Display diagnostics | Implemented |
+| V1.X | Touchscreen navigation | Planned |
+| V1.X | WiFi management | In development |
+| V1.X | WiFi interface integration | Planned |
+| V1.X | System information | Planned |
+| V1.X | Additional hardware tests | Planned |
+| V1.X | OTA firmware updates | Planned |
 
 ---
 
