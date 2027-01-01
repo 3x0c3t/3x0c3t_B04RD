@@ -13,7 +13,7 @@ void displayInit();
 // DISPLAY DIAGNOSTICS
 void displayTestColors();
 
-// DISPLAY SCREENS
+// MAIN SCREEN
 void displayMainScreen();
 void displayHeader();
 void displaySystemStatus();
@@ -23,5 +23,11 @@ void displayFooter();
 // MAIN SCREEN BUTTONS
 int8_t displayMainButtonAt(int16_t x, int16_t y);
 void displayMainButtonDraw(uint8_t index, bool pressed);
+
+// WIFI SCREEN
+void displayWifiScreen();
+void displayWifiRefreshNetworks();
+int8_t displayWifiButtonAt(int16_t x, int16_t y);
+int8_t displayWifiNetworkAt(int16_t x, int16_t y);
 
 #endif

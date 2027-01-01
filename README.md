@@ -1,14 +1,15 @@
 # 3x0c3t_B04RD
 
-### ESP8266 TFT Touchscreen Diagnostic Interface
+### ESP8266 TFT Touchscreen Diagnostic & Control Interface
 
-A modular touchscreen diagnostic interface built around an ESP8266 NodeMCU, an ILI9341 TFT display and an XPT2046 resistive touchscreen controller.
+A modular touchscreen interface built around an ESP8266 NodeMCU, an ILI9341 TFT display and an XPT2046 resistive touchscreen controller.
 
-The project aims to provide a standalone graphical interface for display diagnostics, touchscreen calibration, hardware testing and future system monitoring features.
+The project combines graphical interfaces, hardware diagnostics, touchscreen calibration, WiFi management and system monitoring.
 
 **M4K3 W1TH LØVE**
 
 **-3xØc3t-**
+
 ---
 
 ## PROJECT INFORMATION
@@ -16,15 +17,15 @@ The project aims to provide a standalone graphical interface for display diagnos
 | Property | Value |
 |---|---|
 | Project | 3x0c3t_B04RD |
-| Version | 1.0.0 |
+| Firmware Version | 1.0.0 |
 | Platform | ESP8266 |
 | Board | NodeMCU ESP-12E |
-| Display Controller | ILI9341 |
-| Display Resolution | 240 × 320 |
+| Display | ILI9341 |
+| Resolution | 240 × 320 |
 | Touch Controller | XPT2046 |
 | Communication | SPI |
 | Language | C++ / Arduino |
-| Development Environment | Arduino IDE |
+| IDE | Arduino IDE |
 
 ---
 
@@ -60,9 +61,9 @@ The project aims to provide a standalone graphical interface for display diagnos
 | T_DIN | D7 | GPIO13 |
 | T_DO | D6 | GPIO12 |
 
-The TFT display and touchscreen controller share the SPI bus.
+The TFT and touchscreen share the SPI bus.
 
-Each device uses its own Chip Select pin.
+Each peripheral uses an independent Chip Select pin.
 
 ---
 
@@ -72,32 +73,24 @@ Each device uses its own Chip Select pin.
 
 - ESP8266 initialization
 - Serial diagnostic interface
-- SPI communication initialization
+- SPI initialization
 - ILI9341 initialization
 - Configurable screen rotation
 - Centralized hardware configuration
 
 ### 2. SPLASHSCREEN
 
-Custom graphical startup screen.
+Custom graphical startup interface.
 
 Features:
 
-- RGB565 logo rendering
-- RGB565 slogan rendering
-- Automatic horizontal centering
-- Automatic vertical centering
-- Configurable display duration
-- Flash-based graphical resources using PROGMEM
-
-The splashscreen uses preconverted RGB565 bitmaps.
-
-No external PNG decoder is required.
-
-Graphical resources:
-
-- 3x0c3t logo
+- Custom 3x0c3t logo
 - M4K3 W1TH LØVE slogan
+- RGB565 bitmap rendering
+- PROGMEM graphical resources
+- Configurable display duration
+
+Original graphical resources are available in `medias/`.
 
 ### 3. TOUCHSCREEN CALIBRATION
 
@@ -110,121 +103,87 @@ Features:
 - Multiple sampling
 - Calibration validation
 - Screen coordinate conversion
-- Calibration persistence using EEPROM
+- EEPROM persistence
 - Calibration version management
-- Automatic calibration loading during startup
+- Automatic calibration loading
 
-Calibration parameters:
-
-| Parameter | Description |
-|---|---|
-| CALIBRATION_MAGIC | Calibration data identifier |
-| CALIBRATION_VERSION | Data format version |
-| CALIBRATION_MARGIN | Screen calibration margin |
-| CALIBRATION_TIMEOUT | Calibration timeout |
-| CALIBRATION_SAMPLES | Number of samples |
-| CALIBRATION_TOLERANCE | Validation tolerance |
-| EEPROM_SIZE | EEPROM allocation |
-
-A valid calibration is automatically loaded at startup.
-
-If no valid calibration is found, the calibration procedure is launched.
+Calibration is performed automatically when valid calibration data is unavailable.
 
 ### 4. MAIN INTERFACE
 
-The main interface provides a graphical diagnostic menu.
+The graphical interface is organized into four main sections.
 
-#### HEADER
+**HEADER**
+- Project identification
+- Firmware information
+- Connection status area
+- WiFi signal information
 
-- Project name
-- Centered title
-- Header background
-- Header separator
-- WiFi connection status
-- Signal status
+**WIFI STATUS**
+- Connection state
+- Network identification
+- Signal information
 
-Default status indicators:
-
-- WiFi: NOT CONNECTED
-- Signal: ---
-
-#### MAIN MENU
-
-Four graphical buttons:
+**MAIN MENU**
 
 | Button | Function |
 |---|---|
 | DISPLAY TEST | Display diagnostics |
-| WiFi CONFIG | WiFi configuration |
+| WiFi CONFIG | WiFi management |
 | SYSTEM INFO | System information |
-| OTHER TESTS | Additional diagnostics |
+| OTHER TESTS | Additional hardware diagnostics |
 
-Button features:
-
-- Rounded rectangles
-- RGB565 colors
-- Normal and pressed states
-- Touch coordinate detection
-- Button hit testing
-
-#### FOOTER
-
-Displays project identification:
-
-`3x0c3t - 2026`
+**FOOTER**
+- Project identification
+- 3x0c3t branding
 
 ### 5. DISPLAY DIAGNOSTICS
 
-The DISPLAY TEST module provides graphical diagnostics for the ILI9341 display.
+The `displayTest` module provides graphical testing functionality.
 
-#### COLOR TEST
+Diagnostic categories include:
 
-RGB565 color palette including:
+**COLOR TEST**
+- RGB565 color palette
+- Primary and secondary colors
+- Grayscale testing
 
-- BLACK
-- WHITE
-- RED
-- GREEN
-- BLUE
-- CYAN
-- MAGENTA
-- YELLOW
-- ORANGE
-- PURPLE
-- PINK
-- GRAY
-- DARK GRAY
-- LIGHT GRAY
-- BROWN
-- NAVY
-
-#### FONT TEST
-
-Font rendering tests:
-
-- Font sizes 1 to 8
+**FONT TEST**
+- Font sizes
 - Alphabet characters
 - Numbers
 - Special characters
-- Text rendering and positioning
+- Text positioning
 
-#### GEOMETRY TEST
-
-Graphical primitive tests:
-
+**GEOMETRY TEST**
 - Pixels
 - Lines
 - Rectangles
-- Filled rectangles
 - Rounded rectangles
 - Circles
 - Triangles
 
-The diagnostic interface includes navigation controls:
+### 6. WIFI MODULE
 
-- PREV
-- NEXT
-- BACK
+The project includes dedicated WiFi modules:
+
+- `wifi.cpp`
+- `wifi.h`
+
+The WiFi development module is designed to provide:
+
+- ESP8266 station mode
+- Network scanning
+- SSID identification
+- RSSI measurement
+- Channel identification
+- Security identification
+- Connection management
+- Disconnection management
+- Connection timeout handling
+- Reconnection management
+
+WiFi interface integration and connection workflows remain under development.
 
 ---
 
@@ -236,6 +195,9 @@ The diagnostic interface includes navigation controls:
 ├── 3x0c3t_B04RD.ino
 │
 ├── config.h
+│
+├── calibration.cpp
+├── calibration.h
 │
 ├── display.cpp
 ├── display.h
@@ -252,13 +214,15 @@ The diagnostic interface includes navigation controls:
 ├── touch.cpp
 ├── touch.h
 │
-├── calibration.cpp
-├── calibration.h
+├── wifi.cpp
+├── wifi.h
 │
 ├── medias/
 │   ├── 3x0c3t_LOGO.png
 │   ├── M4K3 W1TH LØVE_LINE.png
 │   └── splashscreen_preview.png
+│
+├── Ecran TFT SPI 240x320_ESP8266-1.pdf
 │
 └── README.md
 ```
@@ -268,25 +232,23 @@ The diagnostic interface includes navigation controls:
 | Module | Responsibility |
 |---|---|
 | 3x0c3t_B04RD.ino | Main program and startup sequence |
-| config.h | Centralized project configuration |
-| display.cpp / .h | TFT initialization and main interface |
-| displayTest.cpp / .h | Display diagnostic interface |
-| splashscreen.cpp / .h | Splashscreen rendering |
-| splash_logo.h | Logo RGB565 bitmap |
-| splash_slogan.h | Slogan RGB565 bitmap |
-| touch.cpp / .h | XPT2046 touchscreen management |
+| config.h | Centralized configuration |
+| display.cpp / .h | TFT rendering and main interface |
+| displayTest.cpp / .h | Display diagnostics |
+| splashscreen.cpp / .h | Startup screen |
+| splash_logo.h | RGB565 logo resource |
+| splash_slogan.h | RGB565 slogan resource |
+| touch.cpp / .h | Touchscreen management |
 | calibration.cpp / .h | Calibration and EEPROM persistence |
+| wifi.cpp / .h | WiFi management |
 | medias/ | Original graphical resources |
-
-The project follows a modular architecture.
-
-Each functional component is separated to simplify development, maintenance and future extensions.
+| PDF | Hardware documentation |
 
 ---
 
 ## CONFIGURATION
 
-All hardware and system parameters are centralized in `config.h`.
+Hardware and system parameters are centralized in `config.h`.
 
 ### DISPLAY
 
@@ -308,44 +270,12 @@ All hardware and system parameters are centralized in `config.h`.
 #define TOUCH_IRQ          D1
 ```
 
-### CALIBRATION
-
-```cpp
-#define CALIBRATION_MAGIC       0x3C0C3E01UL
-#define CALIBRATION_VERSION     1
-
-#define CALIBRATION_MARGIN      20
-#define CALIBRATION_TIMEOUT     30000
-#define CALIBRATION_SAMPLES     20
-#define CALIBRATION_TOLERANCE   35
-
-#define EEPROM_SIZE             512
-```
-
 ### SYSTEM
 
 ```cpp
 #define SERIAL_BAUD        115200
-
 #define SPLASH_DURATION    2000
 ```
-
-`SPLASH_DURATION` controls the splashscreen display time in milliseconds.
-
-### COLORS
-
-All interface colors use RGB565 encoding.
-
-The configuration includes:
-
-- COLOR_BACKGROUND
-- COLOR_FOREGROUND
-- COLOR_ACCENT
-- COLOR_BUTTON
-- COLOR_BORDER
-- HEADER_BG
-- HEADER_TXT
-- HEADER_LGN
 
 ---
 
@@ -362,6 +292,7 @@ The configuration includes:
 - ESP8266 Arduino Core
 - SPI
 - EEPROM
+- ESP8266WiFi
 
 ---
 
@@ -377,78 +308,23 @@ cd 3x0c3t_B04RD
 
 ### 2. Install dependencies
 
-Install the required libraries through the Arduino Library Manager.
+Install the required libraries through Arduino Library Manager.
 
 ### 3. Select the board
 
-In Arduino IDE:
-
 ```text
-Board: NodeMCU 1.0 (ESP-12E Module)
+NodeMCU 1.0 (ESP-12E Module)
 ```
 
 ### 4. Configure hardware
 
-Check the pin assignments in `config.h`.
+Check pin assignments in `config.h`.
 
-Verify the TFT and touchscreen SPI connections.
+Verify TFT and touchscreen SPI connections.
 
 ### 5. Compile and upload
 
-Compile the project and upload the firmware to the ESP8266.
-
----
-
-## STARTUP SEQUENCE
-
-The firmware follows this initialization sequence:
-
-```text
-POWER ON
-   |
-   v
-SERIAL INITIALIZATION
-   |
-   v
-DISPLAY INITIALIZATION
-   |
-   v
-ILI9341 INITIALIZATION
-   |
-   v
-SPLASHSCREEN
-   |
-   v
-TOUCH INITIALIZATION
-   |
-   v
-XPT2046 INITIALIZATION
-   |
-   v
-CALIBRATION CHECK
-   |
-   +---- VALID CALIBRATION
-   |          |
-   |          v
-   |     LOAD EEPROM DATA
-   |
-   +---- INVALID CALIBRATION
-              |
-              v
-       RUN CALIBRATION
-              |
-              v
-       VALIDATE CALIBRATION
-              |
-              v
-         SAVE EEPROM
-              |
-              v
-          MAIN SCREEN
-              |
-              v
-         SYSTEM READY
-```
+Compile and upload the firmware using Arduino IDE.
 
 ---
 
@@ -456,7 +332,7 @@ CALIBRATION CHECK
 
 Serial communication operates at 115200 baud.
 
-Diagnostic messages use structured prefixes.
+Diagnostic prefixes:
 
 | Prefix | Description |
 |---|---|
@@ -468,56 +344,30 @@ Diagnostic messages use structured prefixes.
 | [SCREEN] | Screen rendering |
 | [HEADER] | Header rendering |
 | [BUTTON] | Button interactions |
+| [WIFI] | WiFi operations |
 | [MEM] | Memory diagnostics |
-
-Example:
-
-```text
-[DISPLAY] ILI9341 initialized
-[BOOT] Splashscreen
-[BOOT] Touch initialization
-[TOUCH] XPT2046 initialized
-[BOOT] Checking calibration
-[CALIBRATION] Valid calibration found
-[BOOT] Loading saved calibration
-[BOOT] Main screen
-[SCREEN] Clear
-[SCREEN] Header
-[BOOT] SYSTEM READY
-```
 
 ---
 
-## CURRENT DEVELOPMENT STATUS
+## DEVELOPMENT STATUS
 
 | Component | Status |
 |---|---|
 | ESP8266 initialization | Implemented |
 | SPI communication | Implemented |
 | ILI9341 initialization | Implemented |
-| RGB565 SplashScreen | Implemented |
-| Logo and slogan rendering | Implemented |
+| RGB565 Splashscreen | Implemented |
+| Graphical resources | Implemented |
 | XPT2046 initialization | Implemented |
 | Touchscreen calibration | Implemented |
 | EEPROM persistence | Implemented |
-| Main interface layout | Under debugging |
-| Header rendering | Under debugging |
-| Main menu buttons | Implemented |
-| Touch coordinate detection | Implemented |
-| Display diagnostic module | Under integration/testing |
-| WiFi configuration | Planned |
+| Main interface | Under development |
+| Header and footer | Implemented |
+| Display diagnostics | Implemented / Testing |
+| WiFi module | Development |
+| WiFi interface integration | Under development |
 | System information | Planned |
-| Additional hardware tests | Planned |
-
-### KNOWN DEVELOPMENT ISSUE
-
-The MainScreen currently presents a white-screen problem after the SplashScreen.
-
-The display initialization, SplashScreen rendering, touchscreen initialization and calibration loading have been confirmed through serial diagnostics.
-
-The current investigation focuses on the MainScreen rendering sequence, particularly the Header drawing operations.
-
-No hardware fault has been confirmed.
+| OTA firmware updates | Planned |
 
 ---
 
@@ -526,23 +376,16 @@ No hardware fault has been confirmed.
 | Version | Feature | Status |
 |---|---|---|
 | V1.0 | Hardware initialization | Implemented |
-| V1.1 | SplashScreen | Implemented |
+| V1.1 | Splashscreen | Implemented |
 | V1.2 | Touchscreen calibration | Implemented |
 | V1.3 | EEPROM persistence | Implemented |
 | V1.4 | Main graphical interface | In development |
 | V1.5 | Display diagnostics | In development |
 | V1.6 | Touchscreen navigation | In development |
-| V1.7 | WiFi configuration | Planned |
+| V1.7 | WiFi management | In development |
 | V1.8 | System information | Planned |
 | V1.9 | Additional hardware tests | Planned |
-
----
-
-## PROJECT PHILOSOPHY
-
-**M4K3 W1TH LØVE**
-
-Designed, developed and built by -3xØc3t-.
+| V2.0 | OTA firmware updates | Planned |
 
 ---
 
@@ -551,3 +394,7 @@ Designed, developed and built by -3xØc3t-.
 [3x0c3t_B04RD - GitHub](https://github.com/3x0c3t/3x0c3t_B04RD)
 
 ---
+
+**M4K3 W1TH LØVE**
+
+**-3xØc3t-**
